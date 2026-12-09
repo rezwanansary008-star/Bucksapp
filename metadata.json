@@ -1,0 +1,6 @@
+{
+  "name": "Rezwan Chat — Android Studio Project",
+  "description": "Complete Kotlin + Jetpack Compose native Android messaging app with Firebase Auth, Firestore, Storage, FCM, and security rules.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,262 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public profile directory record without PII",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "handle": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[a-z0-9_.]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "displayNameLower": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "photoUrl": { "type": "string", "maxLength": 1024 },
+        "bio": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "handle", "displayName", "displayNameLower", "photoUrl", "bio", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private user PII and FCM device token",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 254 },
+        "fcmToken": { "type": "string", "maxLength": 512 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "fcmToken", "createdAt", "updatedAt"]
+    },
+    "EmailLookup": {
+      "title": "EmailLookup",
+      "description": "SHA-256 email hash to user UID mapping for private friend discovery",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "handle": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 }
+      },
+      "required": ["uid", "handle", "displayName"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Pending, accepted, or declined friend invitation",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "minLength": 3, "maxLength": 260 },
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fromName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "fromPhotoUrl": { "type": "string", "maxLength": 1024 },
+        "toName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "toPhotoUrl": { "type": "string", "maxLength": 1024 },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "DECLINED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "fromUid", "toUid", "fromName", "fromPhotoUrl", "toName", "toPhotoUrl", "status", "createdAt", "updatedAt"]
+    },
+    "FriendEdge": {
+      "title": "FriendEdge",
+      "description": "Confirmed friend link stored under each user",
+      "type": "object",
+      "properties": {
+        "friendUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "handle": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "photoUrl": { "type": "string", "maxLength": 1024 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["friendUid", "displayName", "handle", "photoUrl", "createdAt"]
+    },
+    "DirectChat": {
+      "title": "DirectChat",
+      "description": "1-to-1 conversation between two friends",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "minLength": 3, "maxLength": 260 },
+        "participantIds": { "type": "array" },
+        "participantNames": { "type": "object" },
+        "participantPhotos": { "type": "object" },
+        "lastMessage": { "type": "string", "maxLength": 2000 },
+        "lastSenderId": { "type": "string", "maxLength": 128 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "participantIds", "participantNames", "participantPhotos", "lastMessage", "lastSenderId", "lastMessageAt", "createdAt", "updatedAt"]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Individual message inside a direct chat",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "type": { "type": "string", "enum": ["TEXT", "STATUS_REPLY"] },
+        "statusId": { "type": "string", "maxLength": 128 },
+        "statusPreview": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messageId", "senderId", "senderName", "text", "type", "statusId", "statusPreview", "createdAt"]
+    },
+    "GroupChat": {
+      "title": "GroupChat",
+      "description": "Multi-user group with admin and member roles",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "photoUrl": { "type": "string", "maxLength": 1024 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "memberIds": { "type": "array" },
+        "adminIds": { "type": "array" },
+        "lastMessage": { "type": "string", "maxLength": 2000 },
+        "lastSenderName": { "type": "string", "maxLength": 60 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "name", "photoUrl", "createdBy", "memberIds", "adminIds", "lastMessage", "lastSenderName", "lastMessageAt", "createdAt", "updatedAt"]
+    },
+    "GroupMember": {
+      "title": "GroupMember",
+      "description": "Group member details and role",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "photoUrl": { "type": "string", "maxLength": 1024 },
+        "role": { "type": "string", "enum": ["ADMIN", "MEMBER"] },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "addedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["uid", "displayName", "photoUrl", "role", "joinedAt", "addedBy"]
+    },
+    "GroupMessage": {
+      "title": "GroupMessage",
+      "description": "Message inside a group chat",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "senderPhotoUrl": { "type": "string", "maxLength": 1024 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messageId", "senderId", "senderName", "senderPhotoUrl", "text", "createdAt"]
+    },
+    "StatusUpdate": {
+      "title": "StatusUpdate",
+      "description": "24-hour expiring text or photo status shared with friends",
+      "type": "object",
+      "properties": {
+        "statusId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "ownerPhotoUrl": { "type": "string", "maxLength": 1024 },
+        "type": { "type": "string", "enum": ["TEXT", "IMAGE"] },
+        "text": { "type": "string", "maxLength": 500 },
+        "imageUrl": { "type": "string", "maxLength": 1024 },
+        "backgroundColorHex": { "type": "string", "maxLength": 16 },
+        "visibleToIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["statusId", "ownerId", "ownerName", "ownerPhotoUrl", "type", "text", "imageUrl", "backgroundColorHex", "visibleToIds", "createdAt", "expiresAt"]
+    },
+    "StatusResponse": {
+      "title": "StatusResponse",
+      "description": "Emoji reaction or text response to a status",
+      "type": "object",
+      "properties": {
+        "responseId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "statusId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "responderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "responderName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "responderPhotoUrl": { "type": "string", "maxLength": 1024 },
+        "emoji": { "type": "string", "maxLength": 16 },
+        "text": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["responseId", "statusId", "responderId", "responderName", "responderPhotoUrl", "emoji", "text", "createdAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "In-app notification record delivered to recipient",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "senderPhotoUrl": { "type": "string", "maxLength": 1024 },
+        "type": { "type": "string", "enum": ["STATUS_REACTION", "STATUS_REPLY", "FRIEND_REQUEST", "CHAT_MESSAGE"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "targetId": { "type": "string", "maxLength": 260 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "recipientId", "senderId", "senderName", "senderPhotoUrl", "type", "title", "body", "targetId", "isRead", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/user_profiles/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public user directory without PII"
+    },
+    "/users_private/{uid}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Owner-only PII and FCM token"
+    },
+    "/email_lookup/{emailHash}": {
+      "schema": { "$ref": "#/entities/EmailLookup" },
+      "description": "O(1) hashed email lookup for friend discovery"
+    },
+    "/friend_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Friend requests between users"
+    },
+    "/users_friends/{uid}/friends/{friendUid}": {
+      "schema": { "$ref": "#/entities/FriendEdge" },
+      "description": "Confirmed friend edges"
+    },
+    "/direct_chats/{chatId}": {
+      "schema": { "$ref": "#/entities/DirectChat" },
+      "description": "1-to-1 chat threads"
+    },
+    "/direct_chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DirectMessage" },
+      "description": "1-to-1 chat messages"
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/GroupChat" },
+      "description": "Group conversations with role lists"
+    },
+    "/groups/{groupId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/GroupMember" },
+      "description": "Group member directory and roles"
+    },
+    "/groups/{groupId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/GroupMessage" },
+      "description": "Group chat messages"
+    },
+    "/statuses/{statusId}": {
+      "schema": { "$ref": "#/entities/StatusUpdate" },
+      "description": "24-hour expiring status updates"
+    },
+    "/statuses/{statusId}/responses/{responseId}": {
+      "schema": { "$ref": "#/entities/StatusResponse" },
+      "description": "Reactions and responses to statuses"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "User notifications for status replies and friend requests"
+    }
+  }
+}

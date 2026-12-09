@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Rezwan Chat</string>
+    <string name="default_notification_channel_id">rezwan_chat_messages</string>
+    <string name="default_notification_channel_name">Messages &amp; Status Replies</string>
+</resources>

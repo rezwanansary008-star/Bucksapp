@@ -1,0 +1,52 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidImageUpload(maxSizeMb) {
+      return request.resource != null
+          && request.resource.size > 0
+          && request.resource.size <= maxSizeMb * 1024 * 1024
+          && request.resource.contentType != null
+          && request.resource.contentType.matches('image/.*');
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // User profile pictures (DP): signed-in users can view; only owner can upload/delete (max 5 MB)
+    match /profile_pictures/{uid}/{fileName} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn()
+          && request.auth.uid == uid
+          && isValidImageUpload(5);
+      allow delete: if isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Group profile pictures: only group members can view; only group admins can upload/delete (max 5 MB)
+    match /group_pictures/{groupId}/{fileName} {
+      allow read: if isSignedIn()
+          && request.auth.uid in firestore.get(/databases/(default)/documents/groups/$(groupId)).data.memberIds;
+      allow create, update: if isSignedIn()
+          && request.auth.uid in firestore.get(/databases/(default)/documents/groups/$(groupId)).data.adminIds
+          && isValidImageUpload(5);
+      allow delete: if isSignedIn()
+          && request.auth.uid in firestore.get(/databases/(default)/documents/groups/$(groupId)).data.adminIds;
+    }
+
+    // Status media: signed-in users can view; only owner can upload/delete (max 10 MB)
+    match /status_media/{uid}/{fileName} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn()
+          && request.auth.uid == uid
+          && isValidImageUpload(10);
+      allow delete: if isSignedIn() && request.auth.uid == uid;
+    }
+  }
+}
